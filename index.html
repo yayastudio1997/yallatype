@@ -1880,7 +1880,7 @@ function saveLesson(){
   var url=$("#libUrl").value.trim();
   var lang=$("#libLang").value;
   var lines=parseLines($("#libLines").value);
-  if(!lines.length){ Y.toast("اكتبي سطر واحد على الأقل"); return; }
+  // a video can be saved without lines: it opens as a video-only lesson until lines are added
   var entry={id:"lib-"+Date.now(), title:title, url:url, lang:lang, lines:lines,
     progress:{done:0,total:lines.length}, createdAt:Date.now()};
   Y.S.library.push(entry); Y.save(); renderLibrary(); Y.toast("اتحفظ  ("+lines.length+" سطر)");
@@ -1994,12 +1994,40 @@ function norm(ch,map){
 }
 
 /* ---------------- start a lesson ---------------- */
+function openVideoOnly(libId){
+  var it=Y.S.library.filter(function(x){return x.id===libId;})[0]; if(!it) return;
+  stop();
+  Y.show("lesson");
+  $("#v-lesson").innerHTML =
+    '<div class="lesson-wrap">'+
+      '<div class="row" style="align-items:center;gap:12px">'+
+        '<div class="back" id="voBack" style="margin:0">‹ خروج</div>'+
+        '<div class="spacer"></div>'+
+        '<div class="muted">'+esc(it.title||"فيديو")+'</div>'+
+      '</div>'+
+      '<div class="card pad-lg" style="margin-top:16px">'+
+        '<div class="video-pane" id="voVideo" style="min-height:220px">'+
+          '<div class="poster"><div class="muted">الفيديو محفوظ. ضيفي سطور من المكتبة بعدين عشان تتدرّبي عليه.</div>'+
+          '<button class="btn primary" id="voPlay">شغّلي الفيديو</button></div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  $("#voBack").onclick=function(){ Y.show("library"); if(window.YT_LIB&&window.YT_LIB.renderLibrary) window.YT_LIB.renderLibrary(); };
+  $("#voPlay").onclick=function(){
+    var id=ytId(it.url);
+    $("#voVideo").innerHTML='<div class="ratio"><iframe src="https://www.youtube.com/embed/'+esc(id)+'?rel=0" title="library video" allow="accelerometer;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>';
+  };
+}
+
 function start(opts){
   stop();
   var lang=Y.LANG[opts.lang];
   if(!lang) return;
   var list = opts.sentences || Y.levelSentences(opts.lang, opts.level);
-  if(!list.length) { Y.toast("مفيش جمل في المستوى ده"); return; }
+  if(!list.length) {
+    if(opts.libId) { openVideoOnly(opts.libId); return; }
+    Y.toast("مفيش جمل في المستوى ده"); return;
+  }
   E={lang:opts.lang, langObj:lang, level:opts.level||0, mode:opts.mode||"visible",
      sentences:list.slice(), i:0, keys:0, good:0, chars:0, errors:[], perSent:[],
      startTs:Date.now(), sentStart:0, libId:opts.libId||null, title:opts.title||null, fold:fold(lang)};
