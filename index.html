@@ -1714,7 +1714,7 @@ function renderLang(code){
       [["arrange","puzzle","رتّب الكلمات"],["race","clock","سباق الوقت"],["memory","brain","ذاكرة الكلمات"],
        ["listen","speaker","اسمع واكتب"],["country","globe","الدول"]].map(function(g){
         var best=(Y.lv(code).games||{})[g[0]]||0;
-        return '<div class="card hover game-card" data-game="'+g[0]+'"><div class="ico">'+g[1]+'</div>'+
+        return '<div class="card hover game-card" data-game="'+g[0]+'"><div class="ico"><i data-ic="'+g[1]+'" data-size="30"></i></div>'+
           '<div class="nm">'+g[2]+'</div><div class="sub">'+(best?Y.stars(best):"لسه متلعبتش")+'</div></div>';
       }).join("")+
     '</div>'+
@@ -1725,6 +1725,7 @@ function renderLang(code){
   $$("#v-lang [data-start]").forEach(function(b){ b.onclick=function(){ YT_ENGINE.start({lang:code,level:+b.dataset.start,mode:pick}); }; });
   $$("#v-lang [data-again]").forEach(function(b){ b.onclick=function(){ YT_ENGINE.start({lang:code,level:+b.dataset.again,mode:pick}); }; });
   $$("#v-lang [data-game]").forEach(function(b){ b.onclick=function(){ startGame(code,b.dataset.game); }; });
+  if(window.hydrateIcons) window.hydrateIcons();
 }
 
 /* ---------------- games ---------------- */
