@@ -426,6 +426,12 @@ select,input[type=text],input[type=url],textarea{font-family:inherit}
 .step .btn{margin-top:10px}
 .store-note{border:1px solid var(--stroke);border-radius:16px;padding:12px;background:rgba(255,255,255,.04);
   font-size:13px;color:var(--ink2);margin-bottom:14px}
+
+/* word practice: the example sentence fills the space with something useful */
+.word-ex{margin-top:12px;padding-top:12px;border-top:1px solid var(--stroke);text-align:center}
+.word-ex .wi-k{display:block;margin-bottom:6px}
+.word-ex .ex-ltr{font-size:17px;font-weight:600;color:var(--ink);line-height:1.7}
+.word-ex .ex-ar{font-size:14px;color:var(--ink2);margin-top:4px}
 </style>
 </head>
 <body data-font="md">
@@ -1698,7 +1704,7 @@ function renderHome(){
           '<button class="btn primary" id="btnStart">ابدئي <i data-ic="play" data-size="13"></i></button></div>')+
     '</div>'+
     '<div class="row" style="align-items:center;margin:26px 0 14px"><h2 style="flex:1">اللغات الثمانية</h2>'+
-      '<span class="pill">'+coreCount()+' جملة · '+levelSpread()+'</span></div>'+
+      '<span class="pill">'+coreCount()+' جملة للتدريب · الإنجليزية '+langCore('en')+' ('+((LANG['en']||{}).levels||[]).length+' مستويات)</span></div>'+
     pathStrip(last)+
     '<div class="grid g4">'+grid+'</div>'+
     '<div class="grid g2" style="margin-top:24px">'+
@@ -1747,7 +1753,13 @@ function chart(){
 /* "3498 جملة · 3 مستويات لكل لغة" is computed from the data, never typed by hand */
 function coreCount(){
   var n=0;
-  LANGS.forEach(function(l){ (l.levels||[]).forEach(function(L){ n += levelSentences(l.code,L.level).length; }); });
+  LANGS.forEach(function(l){ n += langCore(l.code); });
+  return n;
+}
+/* the same number the language card shows: only sentences available for training, weak rows excluded */
+function langCore(code){
+  var n=0, l=LANG[code]; if(!l) return 0;
+  (l.levels||[]).forEach(function(L){ n += levelSentences(code,L.level).length; });
   return n;
 }
 function levelSpread(){
@@ -1778,7 +1790,7 @@ function pathStrip(last){
 }
 
 window.YT = {get S(){return S;}, save:save, storeBytes:storeBytes, levelSpread:levelSpread, $:$, $$:$$, esc:esc, toast:toast, beep:beep, speak:speak,
-  C:C, LANGS:LANGS, LANG:LANG, GLOSS:GLOSS, lv:lv, done:done, passed:passed, reqOf:reqOf, unlocked:unlocked,
+  C:C, LANGS:LANGS, LANG:LANG, GLOSS:GLOSS, langCore:langCore, lv:lv, done:done, passed:passed, reqOf:reqOf, unlocked:unlocked,
   levelStars:levelStars, levelProg:levelProg, langProg:langProg, langLevel:langLevel, levelSentences:levelSentences,
   stars:stars, modeName:modeName, noteSentence:noteSentence, noteSession:noteSession, show:show,
   renderHome:renderHome, chart:chart, flagHtml:flagHtml, emojiOk:emojiOk, rollDay:rollDay, dayKey:dayKey, setState:function(s){ S=s; },
@@ -2441,7 +2453,10 @@ function renderSentence(){
     tr.innerHTML = '<div class="word-info">'+
       '<div class="wi-row"><span class="wi-k">المعنى</span><span class="wi-v">'+esc(s.wordAr||s.translationAr||"—")+'</span></div>'+
       (s.pronAr?'<div class="wi-row"><span class="wi-k">النطق</span><span class="wi-v">'+esc(s.pronAr)+'</span></div>':'')+
-      '</div>';
+      '</div>'+
+      (s.text?'<div class="word-ex"><span class="wi-k">مثال</span>'+
+        '<div class="ex-ltr" dir="ltr">'+esc(s.text)+'</div>'+
+        (s.translationAr?'<div class="ex-ar">'+esc(s.translationAr)+'</div>':'')+'</div>':'');
   } else {
     tr.innerHTML = esc(s.translationAr||"") + nativeTxt + rom;
   }
