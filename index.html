@@ -1662,6 +1662,30 @@ function show(id){
   if(window.hydrateIcons) setTimeout(window.hydrateIcons,0);
 }
 
+/* ---- games, in plain sight on the home screen ---- */
+var GAME_LIST=[["arrange","puzzle","رتّب الكلمات","رتّبي كلمات الجملة بالترتيب"],
+  ["race","clock","سباق الوقت","اكتبي أسرع في 60 ثانية"],
+  ["memory","brain","ذاكرة الكلمات","احفظي الكلمات وافتكريها"],
+  ["listen","speaker","اسمع واكتب","اسمعي الجملة واكتبيها"],
+  ["country","globe","الدول","اعرفي الدول من علمها"]];
+var homeGameLang=null;
+function homeGames(last){
+  var code=homeGameLang||(last&&last.lang)||(S.last&&S.last.lang)||"en";
+  if(!LANG[code]) code="en";
+  homeGameLang=code;
+  var gst=(lv(code).games||{});
+  var opts=LANGS.map(function(l){ return '<option value="'+l.code+'"'+(l.code===code?' selected':'')+'>'+esc(l.nameAr)+'</option>'; }).join("");
+  return '<div class="row" style="align-items:center;margin:26px 0 14px;flex-wrap:wrap;gap:10px">'+
+      '<h2 style="flex:1;margin:0">الألعاب</h2>'+
+      '<label class="muted" for="homeGameLang" style="font-size:13px;margin:0">لغة اللعب</label>'+
+      '<select id="homeGameLang" style="max-width:170px">'+opts+'</select></div>'+
+    '<div class="game-cards" id="homeGames">'+GAME_LIST.map(function(g){
+      var best=gst[g[0]]||0;
+      return '<div class="card hover game-card" data-hgame="'+g[0]+'" title="'+esc(g[3])+'">'+
+        '<div class="ico"><i data-ic="'+g[1]+'" data-size="30"></i></div>'+
+        '<div class="nm">'+g[2]+'</div><div class="sub">'+(best?stars(best):esc(g[3]))+'</div></div>';
+    }).join("")+'</div>';
+}
 /* ---- home ---- */
 function renderHome(){
   rollDay(); var t=S.today;
@@ -1706,6 +1730,7 @@ function renderHome(){
     '<div class="row" style="align-items:center;margin:26px 0 14px"><h2 style="flex:1">اللغات الثمانية</h2>'+
       '<span class="pill">'+coreCount()+' جملة للتدريب · الإنجليزية '+langCore('en')+' ('+((LANG['en']||{}).levels||[]).length+' مستويات)</span></div>'+
     pathStrip(last)+
+    homeGames(last)+
     '<div class="grid g4">'+grid+'</div>'+
     '<div class="grid g2" style="margin-top:24px">'+
       '<div class="card"><h2>السرعة عبر الوقت</h2><div class="muted" style="margin-bottom:8px">آخر '+
@@ -1721,6 +1746,11 @@ function renderHome(){
         '<button class="btn sm" id="btnWords"> كلماتي</button></div></div>'+
     '</div>';
   $$("#v-home .lang-card").forEach(function(c){ c.onclick=function(){ window.YT_LANG.openLang(c.dataset.lang); }; });
+  var hgl=$("#homeGameLang"); if(hgl) hgl.onchange=function(){ homeGameLang=hgl.value; renderHome(); };
+  $$("#v-home [data-hgame]").forEach(function(b){ b.onclick=function(){
+    var code=homeGameLang||"en";
+    if(!window.YT_LANG) return;
+    window.YT_LANG.openLang(code); window.YT_LANG.startGame(code, b.dataset.hgame); }; });
   var bc=$("#btnContinue"); if(bc) bc.onclick=function(){ YT_ENGINE.start({lang:S.last.lang,level:S.last.level,mode:S.last.mode}); };
   var bs=$("#btnStart"); if(bs) bs.onclick=function(){ window.YT_LANG.openLang(LANGS[0].code); };
   $$("#v-home [data-step]").forEach(function(b){ b.onclick=function(){
@@ -1847,12 +1877,10 @@ function renderLang(code){
       return '<button class="btn sm '+(pick===m[0]?"primary":"")+'" data-mode="'+m[0]+'">'+m[1]+'</button>'; }).join("")+
     '</div></div>'+
     '<div class="grid g3">'+cards+'</div>'+
-    '<div class="row" style="align-items:center;margin:26px 0 14px"><h2 style="flex:1">ألعاب '+esc(l.nameAr)+'</h2>'+
-      '<span class="pill">اختياري — بعد ما تخلّصي مستوى</span></div>'+
-    '<div class="card" style="margin-bottom:14px"><div class="row" style="align-items:center;gap:12px">'+
-      '<div class="muted" style="flex:1">الأساس الأول: حروف  كلمات  جمل. الألعاب للتسلية بعد ما تخلّصي مستوى.</div>'+
-      '<button class="btn sm" id="gamesTgl">اعرضي الألعاب</button></div></div>'+
-    '<div class="game-cards hidden" id="gamesWrap">'+
+    '<div class="row" style="align-items:center;margin:26px 0 14px;flex-wrap:wrap;gap:8px"><h2 style="flex:1">ألعاب '+esc(l.nameAr)+'</h2>'+
+      '<span class="pill">5 ألعاب · مفتوحة على طول</span></div>'+
+    '<div class="muted" style="margin:-4px 0 12px">الألعاب مفتوحة على طول — دوسي على أي لعبة. الأساس الأول حروف ← كلمات ← جمل، والألعاب للتسلية في أي وقت.</div>'+
+    '<div class="game-cards" id="gamesWrap">'+
       [["arrange","puzzle","رتّب الكلمات"],["race","clock","سباق الوقت"],["memory","brain","ذاكرة الكلمات"],
        ["listen","speaker","اسمع واكتب"],["country","globe","الدول"]].map(function(g){
         var best=(Y.lv(code).games||{})[g[0]]||0;
@@ -1866,8 +1894,6 @@ function renderLang(code){
   $$("#v-lang [data-mode]").forEach(function(b){ b.onclick=function(){ pick=b.dataset.mode; renderLang(code); }; });
   $$("#v-lang [data-start]").forEach(function(b){ b.onclick=function(){ YT_ENGINE.start({lang:code,level:+b.dataset.start,mode:pick}); }; });
   $$("#v-lang [data-again]").forEach(function(b){ b.onclick=function(){ YT_ENGINE.start({lang:code,level:+b.dataset.again,mode:pick}); }; });
-  var gt=$("#gamesTgl"); if(gt) gt.onclick=function(){ var w=$("#gamesWrap"); w.classList.toggle("hidden");
-    gt.textContent = w.classList.contains("hidden") ? "اعرضي الألعاب" : "اخفي الألعاب"; };
   $$("#v-lang [data-game]").forEach(function(b){ b.onclick=function(){ startGame(code,b.dataset.game); }; });
   if(window.hydrateIcons) window.hydrateIcons();
 }
@@ -2284,9 +2310,9 @@ function buildScreen(){
   document.body.classList.add("in-lesson");
   var hk=(lang.specialCharacters||[]).map(function(c){
     return '<button class="hk" data-hk="'+esc(c)+'">'+esc(c)+'</button>'; }).join("");
-  var modes=[["visible","شوف واكتب"],["dictation","إملاء"],["arrange","رتّب الكلمات"],["listen","اسمع واكتب"]];
-  if((E.sentences[0]||{}).word) modes.push(["word","الكلمة"]);
-  if(E.mode==="word" && modes.every(function(m){ return m[0]!=="word"; })) modes.push(["word","الكلمة"]);
+  var hasWord=(E.sentences||[]).some(function(x){ return x.word; }) || E.mode==="word";
+  var modes=[["visible","شوف واكتب"],["dictation","إملاء"],["arrange","رتّب الكلمات"],["listen","اسمع واكتب"],
+    ["word","الكلمة",hasWord?"":"الكلمة متاحة في دروس الإنجليزي"]];
   $("#v-lesson").innerHTML =
     '<div class="lesson-wrap'+(hasVideo?" video-first":"")+'">'+
       '<div class="row vl-top">'+
@@ -2311,18 +2337,18 @@ function buildScreen(){
           '<button class="btn sm" id="lSay"><i data-ic="speaker" data-size="14"></i> نطق</button>'+
           '<button class="btn sm ghost" id="lTranslTgl"><i data-ic="eye" data-size="14"></i> الترجمة</button>'+
         '</div>'+
-        '<div class="mode-bar"><span class="muted">الوضع: <b id="lModeName">'+modeLabel(E.mode)+'</b></span>'+
-          '<button class="btn sm ghost" id="lModeTgl">غيّري الوضع</button></div>'+
-        '<div class="mode-chips hidden" id="lModes">'+modes.map(function(m){
-          return '<button class="btn sm'+(E.mode===m[0]?" primary":"")+'" data-mode="'+m[0]+'">'+m[1]+'</button>';
+        '<div class="mode-chips" id="lModes">'+modes.map(function(m){
+          return '<button class="btn sm'+(E.mode===m[0]?" primary":"")+'" data-mode="'+m[0]+'"'+
+            (m[2]?' disabled title="'+esc(m[2])+'"':'')+'>'+m[1]+'</button>';
         }).join("")+'</div>'+
+        '<div class="mode-bar"><span class="muted">الوضع الحالي: <b id="lModeName">'+modeLabel(E.mode)+'</b></span>'+
+          '<span class="muted" style="font-size:12px">دوسي على أي وضع فوق</span></div>'+
         (hk?'<div class="hk-row">'+hk+'</div>':'')+
       '</div>'+
     '</div>';
   $("#lBack").onclick=function(){ finish(true); };
   $("#lHint").onclick=function(){ hint(); };
   var rs=$("#lReset"); if(rs) rs.onclick=function(){ resetSentence(); };
-  var mt=$("#lModeTgl"); if(mt) mt.onclick=function(){ var m=$("#lModes"); m.classList.toggle("hidden"); };
   $("#lSkip").onclick=function(){ skip(); };
   $("#lSay").onclick=function(){ speakSentence(); };
   var rv=$("#lReplayVideo"); if(rv) rv.onclick=function(){ replayVideo(); };
@@ -2355,7 +2381,6 @@ function switchMode(m){
   E.mode=m;
   $$("#lModes [data-mode]").forEach(function(b){ b.classList.toggle("primary", b.dataset.mode===m); });
   var mn=$("#lModeName"); if(mn) mn.textContent=modeLabel(m);
-  var mc=$("#lModes"); if(mc) mc.classList.add("hidden");
   var tr=$("#lTrain"); if(tr) tr.classList.toggle("word-mode", m==="word");
   renderSentence();
   if(m==="listen") speakSentence();
