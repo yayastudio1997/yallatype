@@ -411,7 +411,8 @@ select,input[type=text],input[type=url],textarea{font-family:inherit}
 @keyframes vcspin{to{transform:rotate(360deg)}}
 
 /* word card */
-.vc-card .vc-word{font-size:34px;font-weight:800;direction:ltr;line-height:1.15;word-break:break-word}
+.vc-card .vc-word{display:block;max-width:100%;font-size:34px;font-weight:800;direction:ltr;line-height:1.15;
+  white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;letter-spacing:0}
 .vc-card .vc-pron{color:var(--ink2);font-size:15px;margin-top:4px}
 .vc-card .vc-pos{font-size:13px;color:var(--ink3);direction:ltr}
 .vc-card .vc-tag{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,46,136,.18);
@@ -424,7 +425,8 @@ select,input[type=text],input[type=url],textarea{font-family:inherit}
 /* quiz */
 .vc-qbar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 20px}
 .vc-qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),#8f5bff);transition:width .3s}
-.vc-q{font-size:38px;font-weight:800;direction:ltr;line-height:1.2;word-break:break-word}
+.vc-q{display:block;max-width:100%;font-size:38px;font-weight:800;direction:ltr;line-height:1.2;
+  white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none}
 .vc-qs{color:var(--ink2);font-size:15px;margin-top:4px}
 .vc-qh{color:var(--ink3);font-size:14px;margin:16px 0 12px}
 .vc-opts{display:flex;flex-direction:column;gap:10px}
@@ -2660,7 +2662,7 @@ function currentList(){
 /* ---------------- paint: hub ---------------- */
 function paint(){
   var host=$("#v-vocab"); if(!host) return;
-  if(quiz){ host.innerHTML=quizHtml(); wireQuiz(); return; }
+  if(quiz){ host.innerHTML=quizHtml(); wireQuiz(); fitOneLine(host.querySelector(".vc-q"), 38, 18); return; }
   var h='<div class="back" id="vcBack">‹ رجوع</div>';
   if(!D){
     h+= loading
@@ -2782,23 +2784,20 @@ function card(w){
   var box=$("#modal");
   box.className="modal-back";
   box.innerHTML='<div class="card modal-box pad-lg vc-card">'+
-    '<div class="row" style="align-items:flex-start;gap:12px">'+
-      '<div style="flex:1;min-width:0">'+
-        '<div class="vc-word" dir="ltr">'+esc(w.word)+'</div>'+
-        (w.pronunciation_ar?'<div class="vc-pron">'+esc(w.pronunciation_ar)+'</div>':'')+
-        '<div class="row" style="margin-top:10px;gap:8px"><span class="vc-tag">'+w.band+'</span>'+
-          '<span class="vc-pos">'+esc(w.pos||"")+'</span></div>'+
-      '</div>'+
-      '<button class="btn sm" id="vcSay">'+ic("speaker",15)+' نطق</button>'+
-    '</div>'+
+    '<div class="vc-word" dir="ltr">'+esc(w.word)+'</div>'+
+    (w.pronunciation_ar?'<div class="vc-pron">'+esc(w.pronunciation_ar)+'</div>':'')+
+    '<div class="row" style="margin-top:10px;gap:8px"><span class="vc-tag">'+w.band+'</span>'+
+      '<span class="vc-pos">'+esc(w.pos||"")+'</span></div>'+
     '<div class="vc-meaning">'+esc(w.meaning_ar)+'</div>'+
     '<div class="vc-ex" dir="ltr">'+esc(w.example)+'</div>'+
     '<div class="vc-exar">'+esc(w.example_ar)+'</div>'+
     '<div class="row" style="margin-top:20px">'+
       '<button class="btn '+(sv?"gold":"primary")+'" id="vcSave">'+ic("star",15)+' '+(sv?"محفوظة في كلماتي":"احفظيها في كلماتي")+'</button>'+
+      '<button class="btn" id="vcSay">'+ic("speaker",15)+' نطق</button>'+
       '<button class="btn ghost" id="vcClose">إغلاق</button>'+
     '</div></div>';
   box.classList.remove("hidden");
+  fitOneLine($(".vc-card .vc-word"), 34, 15);
   $("#vcSay").onclick=function(){ say(w.word); };
   $("#vcClose").onclick=close;
   $("#vcSave").onclick=function(){
@@ -2812,6 +2811,17 @@ function card(w){
     Y.save(); Y.toast("اتحفظت في كلماتي"); close(); paint();
   };
   function close(){ box.classList.add("hidden"); box.innerHTML=""; }
+}
+
+/* long headwords must never break inside a word: shrink to fit one line */
+function fitOneLine(el, max, min){
+  if(!el) return;
+  var size=max||34, floor=min||15, guard=0;
+  el.style.whiteSpace="nowrap";
+  el.style.fontSize=size+"px";
+  while(size>floor && el.scrollWidth>el.clientWidth && guard++<80){
+    size-=1; el.style.fontSize=size+"px";
+  }
 }
 
 /* ---------------- typing / dictation (reuses the lesson engine) ---------------- */
