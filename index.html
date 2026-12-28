@@ -1729,7 +1729,7 @@ function passed(code,lvl){
 function levelSentences(code,lvl){ return (LANG[code]?LANG[code].sentences:[]).filter(function(s){ return s.level===lvl; }); }
 function reqOf(code,lvl){ var l=LANG[code]; var r=(l.levels||[]).filter(function(x){ return x.level===lvl; })[0];
   return r || {requiredWpm:15,requiredAccuracy:90}; }
-function unlocked(code,lvl){ return lvl<=1 || passed(code,lvl-1); }
+function unlocked(code,lvl){ return true; }  /* every level is open: she asked for no locked levels */
 function levelStars(code,lvl){
   var d=done(code,lvl), best=0;
   Object.keys(d).forEach(function(k){ best=Math.max(best, d[k].stars||0); });
@@ -1966,8 +1966,8 @@ function renderLang(code){
       '<div class="row" style="align-items:center">'+
         '<div style="flex:1"><div class="row" style="align-items:center;gap:10px">'+
           '<h2 style="margin:0">مستوى '+lv+(L.band?' · '+L.band:'')+'</h2>'+
-          (ok?'<span class="badge">تم <i data-ic="check" data-size="12"></i></span>':open?'<span class="badge" style="background:var(--ok-soft);border-color:var(--ok-stroke);color:var(--ok)">مفتوح</span>'
-             :'<span class="badge" style="background:var(--surface-2);border-color:var(--stroke);color:var(--ink3)">مقفول</span>')+
+          (ok?'<span class="badge">تم <i data-ic="check" data-size="12"></i></span>'
+             :'<span class="badge" style="background:var(--ok-soft);border-color:var(--ok-stroke);color:var(--ok)">مفتوح</span>')+
         '</div>'+
         '<div class="muted" style="margin-top:6px">المطلوب: <b>'+req.requiredWpm+'</b> كلمة/دقيقة و <b>'+req.requiredAccuracy+'%</b> دقة · <b>'+pr.total+'</b> جملة في المستوى</div>'+
         '<div class="stars" style="margin-top:6px">'+Y.stars(st)+'</div></div>'+
