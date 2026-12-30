@@ -8558,6 +8558,48 @@ const THEMES = [
       }).filter(x => x.text);
     }
 
+    /* ---------- pull the video's own captions ---------- */
+    function vtSegmentsToLines(segs) {
+      const clean = (t) => String(t || '')
+        .replace(/[♪♫]/g, ' ')
+        .replace(/\[[^\]]*\]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const cues = (segs || [])
+        .map(s => ({ t: Number(s.start) || 0, text: clean(s.text) }))
+        .filter(c => c.text && c.text.replace(/[^\p{L}\p{N}]/gu, '').length > 1);
+      const lines = [];
+      let cur = null;
+      const push = () => { if (cur && cur.text) lines.push(cur); cur = null; };
+      cues.forEach(c => {
+        if (!cur) cur = { t: c.t, text: c.text };
+        else cur.text += ' ' + c.text;
+        const endsSentence = /[.!?…]$/.test(c.text);
+        if (endsSentence || cur.text.length >= 58) push();
+      });
+      push();
+      return lines.slice(0, 400).map(l => {
+        const mm = Math.floor(l.t / 60);
+        const ss = Math.floor(l.t % 60);
+        return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} ${l.text}`;
+      });
+    }
+
+    async function vtFetchTranscript(ytId) {
+      const url = 'https://youtubetextconverter.com/api/public/v1/transcript?url='
+        + encodeURIComponent('https://www.youtube.com/watch?v=' + ytId) + '&format=json';
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      let body = null;
+      try { body = await res.json(); } catch (e) { body = null; }
+      if (!res.ok || !body) {
+        const code = body && body.error && body.error.code ? body.error.code : ('http ' + res.status);
+        const err = new Error(code);
+        err.code = code;
+        throw err;
+      }
+      return body;
+    }
+
     function defaultLinesForLang(code) {
       const curr = getCurr(code) || {};
       let src = Array.isArray(curr.sentences) ? curr.sentences : [];
@@ -9724,6 +9766,10 @@ const THEMES = [
                 <div>
                   <label class="field-label">رابط YouTube (أو اتركيه فارغاً للتدريب المحلي بالصوت)</label>
                   <input id="newVidUrl" class="input ltr" placeholder="https://www.youtube.com/watch?v=..." />
+                  <div class="flex-row" style="gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-soft btn-sm" id="btnFetchTranscript">جيب السطور من الفيديو</button>
+                    <span id="fetchTranscriptMsg" style="font-size:0.78rem;color:var(--text-muted)"></span>
+                  </div>
                 </div>
               </div>
               <div class="mt-2">
@@ -12021,6 +12067,39 @@ const THEMES = [
         recordActivity(state.activeLang, `إضافة فيديو: ${title}`, 'video');
         toast('تم حفظ الفيديو في مكتبتكِ المحلية!', 'ok');
         renderView();
+      };
+
+      const btnFetchTranscript = document.getElementById('btnFetchTranscript');
+      if (btnFetchTranscript) btnFetchTranscript.onclick = async () => {
+        const msg = document.getElementById('fetchTranscriptMsg');
+        const urlInp = document.getElementById('newVidUrl');
+        const linesBox = document.getElementById('newVidLines');
+        const ytId = parseYouTubeId(urlInp ? urlInp.value : '');
+        if (!ytId) {
+          if (msg) msg.textContent = 'حطي لينك يوتيوب صحيح الأول.';
+          return;
+        }
+        if (msg) msg.textContent = 'بجيب السطور...';
+        btnFetchTranscript.disabled = true;
+        try {
+          const data = await vtFetchTranscript(ytId);
+          const lines = vtSegmentsToLines(data.segments || []);
+          if (!lines.length) {
+            if (msg) msg.textContent = 'الفيديو ده ملوش كلام مكتوب، محتاج تفريغ صوتي.';
+            return;
+          }
+          if (linesBox) linesBox.value = lines.join('\n');
+          const titleInp = document.getElementById('newVidTitle');
+          if (titleInp && !titleInp.value.trim() && data.title) titleInp.value = data.title;
+          if (msg) msg.textContent = `جبت ${lines.length} سطر — راجعيهم وبعدين احفظي.`;
+        } catch (e) {
+          const code = e && e.code ? e.code : '';
+          if (msg) msg.textContent = (code === 'video_unavailable' || code === 'no_captions')
+            ? 'الفيديو ده ملوش كلام مكتوب عند يوتيوب، محتاج تفريغ صوتي.'
+            : 'مقدرتش أجيب السطور من الفيديو ده — اكتبيها أو الصقيها بنفسك.';
+        } finally {
+          btnFetchTranscript.disabled = false;
+        }
       };
 
       const btnPickVideoFile = document.getElementById('btnPickVideoFile');
