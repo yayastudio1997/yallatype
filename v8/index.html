@@ -3764,6 +3764,105 @@
 
 .vt-local-video{width:100%;height:100%;display:block;object-fit:contain;background:#000;border-radius:inherit}
 
+
+/* ---------- vocabulary word list ---------- */
+.vw-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.vw-search{flex:1 1 320px;max-width:520px}
+.vw-count{font-size:.86rem;color:var(--text-muted);font-weight:700}
+.vw-list{display:flex;flex-direction:column;gap:8px}
+.vw-row{display:grid;grid-template-columns:200px 190px minmax(0,1fr) 86px;gap:16px;align-items:center;padding:11px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt)}
+.vw-row:hover{border-color:var(--primary);background:var(--surface)}
+.vw-word{font-size:1.15rem;font-weight:800;color:var(--text);line-height:1.2}
+.vw-pron{font-size:.8rem;color:var(--text-soft);margin-top:2px}
+.vw-ar{font-size:.98rem;font-weight:700;color:var(--text)}
+.vw-pos{font-size:.72rem;color:var(--text-soft);margin-top:2px}
+.vw-ex .ltr{font-size:.86rem;color:var(--text-muted);line-height:1.45}
+.vw-exar{font-size:.78rem;color:var(--text-soft);margin-top:2px}
+.vw-actions{display:flex;gap:8px;justify-content:flex-end}
+.vw-ibtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);display:grid;place-items:center;cursor:pointer}
+.vw-ibtn:hover{color:var(--primary);border-color:var(--primary)}
+.vw-star{font-size:1rem;line-height:1}
+.vw-star.on{color:#f5b301;border-color:#f5b301}
+.vw-empty{padding:28px;text-align:center;color:var(--text-muted)}
+.vw-more{display:block;margin:16px auto 0}
+@media (min-width:1024px){
+  .vw-row{grid-template-columns:240px 220px minmax(0,1fr) 100px;padding:13px 18px}
+  .vw-word{font-size:1.32rem}
+  .vw-ar{font-size:1.1rem}
+  .vw-ex .ltr{font-size:.98rem}
+  .vw-exar{font-size:.86rem}
+}
+@media (max-width:640px){
+  .vw-row{grid-template-columns:1fr auto;gap:8px}
+  .vw-ex{grid-column:1 / -1}
+}
+
+
+/* ---------- grammar: desktop scale + writing exercise ---------- */
+.grammar-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media (min-width:1024px){
+  .grammar-layout{grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+  .grammar-layout .card{padding:26px 28px}
+  .grammar-layout h2{font-size:1.7rem !important}
+  .grammar-layout .card > p{font-size:1.06rem !important;line-height:1.95 !important}
+  .grammar-layout h4{font-size:1.1rem !important}
+  .example-box{padding:16px 18px !important;border-radius:16px !important}
+  .example-box .ltr{font-size:1.28rem !important}
+  .example-box div[style*="0.86rem"]{font-size:1rem !important;margin-top:4px}
+  .tab-btn{font-size:1rem;padding:11px 18px}
+}
+.gw-write{margin-bottom:14px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt)}
+.gw-prompt{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:10px}
+.gw-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gw-input{flex:1 1 320px;min-width:0}
+.gw-fb{margin-top:8px;font-size:.9rem;font-weight:700}
+.gw-fb.ok{color:#2fbf71}
+.gw-fb.bad{color:#ff6b7a}
+.gw-fb b{font-weight:800}
+
+
+/* ---------- practice views: desktop scale ---------- */
+@media (min-width:1024px){
+  .writing-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;align-items:center}
+  .pencil-stage{min-height:280px;display:grid;place-items:center;border-radius:18px}
+  .sentence-prompt{font-size:1.75rem !important;line-height:1.6 !important}
+  .listen-layout,.reading-layout,.vocab-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:center}
+  .vocab-visual{min-height:320px}
+  .option-list .opt-btn{font-size:1.05rem;padding:14px 16px}
+  .speaking-stage .speaking-card{max-width:none}
+}
+.stage-letter{font-size:5.5rem;font-weight:900;color:var(--primary);opacity:.85;font-family:var(--font-en)}
+
+
+/* ---------- progress view: desktop scale + plan ---------- */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.plan-item{border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:.9rem;color:var(--text-muted);font-weight:700}
+.plan-top b{font-size:1.25rem;color:var(--primary);font-variant-numeric:tabular-nums}
+.plan-desc{font-size:.84rem;color:var(--text-soft);line-height:1.6;flex:1}
+@media (min-width:1024px){
+  .kpi-card .kpi-val, .kpi-val{font-size:1.7rem}
+  .progress-top-grid{gap:18px}
+  .donut-card{padding:24px}
+  .plan-item{padding:18px 20px}
+  .plan-top b{font-size:1.45rem}
+  .plan-desc{font-size:.92rem}
+}
+
+
+/* ---------- tutor: desktop ---------- */
+@media (min-width:1024px){
+  .tutor-layout{grid-template-columns:340px minmax(0,1fr);gap:24px}
+  .chat-box{height:580px}
+  .chat-messages{padding:20px;gap:14px}
+  .msg-bubble{font-size:1rem;line-height:1.7;padding:12px 16px}
+  .tutor-mascot{padding:28px 24px;gap:14px}
+  .tutor-mascot h3{font-size:1.25rem}
+  .tutor-mascot p{font-size:.96rem !important}
+  .chat-chip{font-size:.9rem;padding:8px 14px}
+  .chat-form .input{height:48px;font-size:1rem}
+}
+
 </style>
 </head>
 <body>
@@ -8259,7 +8358,9 @@ const THEMES = [
       gameRaf: null,
       gameTimer: null,
       gameSpawn: null,
-      vocabMode: 'quiz',          // quiz | dictation | flashcards | add
+      vocabMode: 'list',          // list | quiz | dictation | flashcards | add
+      vocabQuery: '',
+      vocabListPage: 1,
       vocabIdx: 0,
       vocabSelected: null,
       vocabDictVal: '',
@@ -9994,6 +10095,57 @@ const THEMES = [
     }
 
     /* ---------- 3. VOCABULARY ---------- */
+    function vocabFiltered() {
+      const list = getAllVocab();
+      const q = String(ui.vocabQuery || '').trim().toLowerCase();
+      if (!q) return list;
+      return list.filter(v =>
+        String(v.w || '').toLowerCase().includes(q)
+        || String(v.ar || '').includes(q)
+        || String(v.r || '').toLowerCase().includes(q)
+        || String(v.ex || '').toLowerCase().includes(q)
+      );
+    }
+
+    function vocabListHtml() {
+      const lang = getLang();
+      const all = getAllVocab();
+      const rows = vocabFiltered();
+      const per = 40;
+      const shown = rows.slice(0, per * Math.max(1, ui.vocabListPage));
+      const body = shown.map((v, i) => {
+        const saved = isWordSaved(lang.code, v.w);
+        return `
+          <div class="vw-row">
+            <div class="vw-main">
+              <div class="vw-word ltr">${escapeHtml(v.w)}</div>
+              <div class="vw-pron ltr">${escapeHtml(v.r || '')}</div>
+            </div>
+            <div class="vw-meaning">
+              <div class="vw-ar">${escapeHtml(v.ar || '')}</div>
+              ${v.posAr ? `<div class="vw-pos">${escapeHtml(v.posAr)}</div>` : ''}
+            </div>
+            <div class="vw-ex">
+              <div class="ltr">${escapeHtml(v.ex || '')}</div>
+              ${v.exAr ? `<div class="vw-exar">${escapeHtml(v.exAr)}</div>` : ''}
+            </div>
+            <div class="vw-actions">
+              <button type="button" class="vw-ibtn" data-speak-raw="${escapeHtml(v.w)}" aria-label="نطق">${ICONS.speaker}</button>
+              <button type="button" class="vw-ibtn vw-star ${saved ? 'on' : ''}" data-save-word="${escapeHtml(v.w)}" aria-label="حفظ">★</button>
+            </div>
+          </div>`;
+      }).join('');
+      return `
+        <div class="vw-head">
+          <div class="vw-search">
+            <input id="vocabSearch" class="input" placeholder="دوّري على كلمة عربي أو إنجليزي..." value="${escapeHtml(ui.vocabQuery || '')}" />
+          </div>
+          <div class="vw-count" id="vwCount">${rows.length} كلمة${ui.vocabQuery ? ' من ' + all.length : ''}</div>
+        </div>
+        <div class="vw-list" id="vwList">${body || '<div class="vw-empty">مفيش كلمة بالبحث ده.</div>'}</div>
+        ${shown.length < rows.length ? `<button type="button" class="btn btn-secondary vw-more" id="btnVocabMore">اعرضي 40 كلمة كمان (${rows.length - shown.length} فاضلة)</button>` : ''}`;
+    }
+
     function renderVocabulary() {
       const lang = getLang();
       const list = getAllVocab();
@@ -10010,6 +10162,7 @@ const THEMES = [
             <p class="section-sub">تعلّمي الكلمات الجديدة مع الصور والنطق الصوتي، اختبري نفسكِ، وتدرّبي على اسمعي واكتبي أو احفظي كلماتكِ الخاصة.</p>
           </div>
           <div class="pill-tabs">
+            <button type="button" class="pill-tab ${ui.vocabMode === 'list' ? 'active' : ''}" data-vocab-mode="list">قائمة الكلمات</button>
             <button type="button" class="pill-tab ${ui.vocabMode === 'quiz' ? 'active' : ''}" data-vocab-mode="quiz">اختبار</button>
             <button type="button" class="pill-tab ${ui.vocabMode === 'dictation' ? 'active' : ''}" data-vocab-mode="dictation">اسمعي واكتبي</button>
             <button type="button" class="pill-tab ${ui.vocabMode === 'flashcards' ? 'active' : ''}" data-vocab-mode="flashcards">بطاقات ومراجعة</button>
@@ -10020,7 +10173,7 @@ const THEMES = [
         ${langStripHtml()}
 
         <div class="card">
-          ${ui.vocabMode === 'add' ? `
+          ${ui.vocabMode === 'list' ? vocabListHtml() : ui.vocabMode === 'add' ? `
             <h3 style="margin:0 0 14px">إضافة كلمة جديدة إلى قائمة ${lang.nameAr}</h3>
             <div class="grid-2">
               <div>
@@ -11203,6 +11356,17 @@ const THEMES = [
                   <button type="button" class="speak-circle-btn" style="width:36px;height:36px" data-speak-raw="${escapeHtml(ex.text)}">${ICONS.speaker}</button>
                 </div>
               `).join('')}
+              <h4 style="margin:20px 0 10px">تمرين كتابة:</h4>
+              ${g.examples.slice(0, 2).map((ex, i) => `
+                <div class="gw-write">
+                  <div class="gw-prompt">اكتبي الجملة بالإنجليزي: «${escapeHtml(ex.ar)}»</div>
+                  <div class="gw-row">
+                    <input id="gwInput${i}" class="input ltr gw-input" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type the sentence in English..." />
+                    <button type="button" class="btn btn-primary btn-sm" data-gwcheck="${i}">تحقّقي</button>
+                  </div>
+                  <div class="gw-fb" id="gwFb${i}"></div>
+                </div>
+              `).join('')}
               <div class="flex-row mt-2">
                 <button type="button" class="btn btn-primary" id="btnMarkGrammarLesson">${done.lesson ? '✓ تمت دراسة الدرس' : 'أنهيتُ قراءة الدرس'}</button>
                 <button type="button" class="btn btn-soft" data-gtab="exercises">الانتقال للتمارين ←</button>
@@ -11502,7 +11666,7 @@ const THEMES = [
 
         <div class="card">
           <div class="writing-layout">
-            <div class="pencil-stage">${wordPicHtml(item)}</div>
+            <div class="pencil-stage">${wordHasPic({ w: item.answer }) ? wordPicHtml({ w: item.answer }) : `<div class="stage-letter ltr">${escapeHtml((item.answer || '?').slice(0, 1).toUpperCase())}</div>`}</div>
             <div>
               <div class="badge badge-amber mb-2">تلميح: ${escapeHtml(item.hint)}</div>
               <p class="sentence-prompt ${tdir()}">
@@ -11553,6 +11717,7 @@ const THEMES = [
 
           <div class="chat-box">
             <div class="chat-messages" id="chatMessages">
+              ${!state.tutorChat.length ? `<div class="msg-bubble msg-bot">أهلاً ${escapeHtml((state.profile && state.profile.name) || 'ياسو')} 👋 أنا مساعد YallaType المحلي. اسأليني عن أي قاعدة، أو اطلبي جملة يومية، أو قولي «لخّص تقدّمي» وأنا أقرأ أرقامك من المتصفح.</div>` : ''}
               ${state.tutorChat.map(m => `
                 <div class="msg-bubble ${m.role === 'user' ? 'msg-user' : 'msg-bot'}">${escapeHtml(m.text)}</div>
               `).join('')}
@@ -11663,6 +11828,31 @@ const THEMES = [
                   </div>
                 `}
               </div>
+            </div>
+          </div>
+
+          <div class="card plan-card">
+            <h3 style="margin:0 0 4px">خطة تدريب مقترحة</h3>
+            <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-muted)">مبنية على اللي عملتيه فعلاً في ${escapeHtml(lang.nameAr)} — مش أرقام ثابتة.</p>
+            <div class="plan-grid">
+              ${(() => {
+                const vocab = getAllVocab();
+                const mastered = vocab.filter(v => state.progress.vocabAnswered[`${lang.code}:${v.w}`]?.ok).length;
+                const remaining = vocab.length - mastered;
+                const savedN = state.savedWords.filter(x => x.lang === lang.code).length;
+                const gDone = state.progress.grammarDone[lang.code] || {};
+                const gSteps = ['lesson', 'exercise', 'quiz'].filter(k => gDone[k]).length;
+                return [
+                  { t: 'مفردات المستوى', v: `${mastered} من ${vocab.length}`, d: `فاضل ${remaining} كلمة في المستوى ${typeof activeLevel === 'function' ? activeLevel() : 'A1'}`, b: 'كمّلي المفردات', nav: 'vocabulary' },
+                  { t: 'كلماتك المحفوظة', v: `${savedN}`, d: savedN ? 'راجعيها ببطاقات سريعة' : 'احفظي كلمة من الدرس أو من القائمة', b: 'بطاقات المراجعة', nav: 'vocabulary' },
+                  { t: 'القواعد', v: `${gSteps} من 3`, d: gSteps === 3 ? 'خلّصتي وحدة القواعد' : 'الدرس والتمارين والاختبار', b: 'افتحي القواعد', nav: 'grammar' }
+                ].map(x => `
+                  <div class="plan-item">
+                    <div class="plan-top"><span>${x.t}</span><b>${x.v}</b></div>
+                    <div class="plan-desc">${escapeHtml(x.d)}</div>
+                    <button type="button" class="btn btn-soft btn-sm" data-nav="${x.nav}">${x.b}</button>
+                  </div>`).join('');
+              })()}
             </div>
           </div>
 
@@ -12647,6 +12837,66 @@ const THEMES = [
       if (vNext) vNext.onclick = () => goVideoLine(ui.videoLineIdx + 1);
 
       // ---- Vocabulary events ----
+      const vocabSearch = document.getElementById('vocabSearch');
+      if (vocabSearch) vocabSearch.oninput = () => {
+        ui.vocabQuery = vocabSearch.value;
+        ui.vocabListPage = 1;
+        const host = document.getElementById('vwList');
+        const count = document.getElementById('vwCount');
+        const rows = vocabFiltered();
+        const all = getAllVocab();
+        if (count) count.textContent = `${rows.length} كلمة${ui.vocabQuery ? ' من ' + all.length : ''}`;
+        if (host) {
+          const lang = getLang();
+          host.innerHTML = rows.slice(0, 40).map(v => {
+            const saved = isWordSaved(lang.code, v.w);
+            return `
+              <div class="vw-row">
+                <div class="vw-main">
+                  <div class="vw-word ltr">${escapeHtml(v.w)}</div>
+                  <div class="vw-pron ltr">${escapeHtml(v.r || '')}</div>
+                </div>
+                <div class="vw-meaning">
+                  <div class="vw-ar">${escapeHtml(v.ar || '')}</div>
+                  ${v.posAr ? `<div class="vw-pos">${escapeHtml(v.posAr)}</div>` : ''}
+                </div>
+                <div class="vw-ex">
+                  <div class="ltr">${escapeHtml(v.ex || '')}</div>
+                  ${v.exAr ? `<div class="vw-exar">${escapeHtml(v.exAr)}</div>` : ''}
+                </div>
+                <div class="vw-actions">
+                  <button type="button" class="vw-ibtn" data-speak-raw="${escapeHtml(v.w)}" aria-label="نطق">${ICONS.speaker}</button>
+                  <button type="button" class="vw-ibtn vw-star ${saved ? 'on' : ''}" data-save-word="${escapeHtml(v.w)}" aria-label="حفظ">★</button>
+                </div>
+              </div>`;
+          }).join('') || '<div class="vw-empty">مفيش كلمة بالبحث ده.</div>';
+          host.querySelectorAll('[data-speak-raw]').forEach(b => b.onclick = () => speakText(b.dataset.speakRaw));
+          host.querySelectorAll('[data-save-word]').forEach(b => b.onclick = () => {
+            const wv = getAllVocab().find(x => x.w === b.dataset.saveWord);
+            if (wv) toggleSaveWord(wv);
+            b.classList.toggle('on', isWordSaved(getLang().code, b.dataset.saveWord));
+          });
+        }
+      };
+      const btnVocabMore = document.getElementById('btnVocabMore');
+      if (btnVocabMore) btnVocabMore.onclick = () => { ui.vocabListPage += 1; renderView(); };
+
+      root.querySelectorAll('[data-gwcheck]').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.gwcheck);
+          const g = getCurr(getLang().code).grammar;
+          const ex = g && g.examples ? g.examples[i] : null;
+          const inp = document.getElementById('gwInput' + i);
+          const fb = document.getElementById('gwFb' + i);
+          if (!ex || !inp || !fb) return;
+          const ok = normalizeForCompare(inp.value) === normalizeForCompare(ex.text);
+          fb.className = 'gw-fb ' + (ok ? 'ok' : 'bad');
+          fb.innerHTML = ok
+            ? '✓ صح كده بالظبط.'
+            : `✕ قريبة — الصح: <b class="ltr">${escapeHtml(ex.text)}</b>`;
+        };
+      });
+
       root.querySelectorAll('[data-vocab-mode]').forEach(el => {
         el.onclick = () => { ui.vocabMode = el.dataset.vocabMode; ui.vocabSelected = null; ui.vocabDictResult = null; ui.vocabFlashFlip = false; renderView(); };
       });
